@@ -2,7 +2,7 @@ from pathlib import Path
 
 root = Path("supabase/migrations")
 files = sorted(root.glob("*.sql"))
-expected = [f"2026121100{i:02d}_" for i in range(3, 13)]
+expected = [f"2026121100{i:02d}_" for i in range(3, 14)]
 names = [p.name for p in files]
 for prefix in expected:
     assert any(name.startswith(prefix) for name in names), f"Missing migration prefix {prefix}"
@@ -17,6 +17,6 @@ assert "answer_key" not in questions, "Correct answers must not be stored in lea
 all_sql = "\n".join(p.read_text(encoding="utf-8") for p in files)
 for required in ["create table public.activity_answer_keys", "create table public.report_snapshots",
                  "create table public.attendance_records", "create or replace function public.calculate_subject_result",
-                 "create policy marks_read_scoped", "create policy reports_read", "create or replace function public.can_mark_activity", "create policy learners_read_scoped"]:
+                 "create policy marks_read_scoped", "create policy reports_read", "create or replace function public.can_mark_activity", "create policy learners_read_scoped", "create or replace function public.can_teacher_read_learner"]:
     assert required in all_sql, f"Missing schema contract: {required}"
 print("ClassPilot schema contract checks passed.")

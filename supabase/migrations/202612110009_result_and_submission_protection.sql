@@ -109,16 +109,16 @@ create trigger protect_school_platform_fields before update on public.schools
 
 create or replace function public.protect_permission_grants() returns trigger
 language plpgsql security definer set search_path=public as $$
-declare target_school uuid; code text;
+declare target_school uuid; permission_code_value text;
 begin
  if tg_op='DELETE' then
   select school_id into target_school from public.school_memberships where id=old.membership_id;
-  code:=old.permission_code;
+  permission_code_value:=old.permission_code;
  else
   select school_id into target_school from public.school_memberships where id=new.membership_id;
-  code:=new.permission_code;
+  permission_code_value:=new.permission_code;
  end if;
- if exists(select 1 from public.permission_catalog where permission_catalog.code=code and platform_only) then
+ if exists(select 1 from public.permission_catalog where permission_catalog.code=permission_code_value and platform_only) then
   raise exception 'Platform-only permissions cannot be delegated to school members';
  end if;
  if tg_op='INSERT' and auth.uid() is not null then new.granted_by:=auth.uid(); return new; end if;

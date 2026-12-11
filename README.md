@@ -29,8 +29,10 @@ Supabase/PostgreSQL migrations are in `supabase/migrations/`:
 2. `202612110004_security_hardening.sql` — protects platform-role and school-admin assignment boundaries; separates correct answers from learner-visible question data.
 3. `202612110005_tenant_read_controls.sql` — replaces broad tenant reads on sensitive academic data with scoped policies and adds attendance records.
 4. `202612110006_results_integrity.sql` — validates subject enrolment on mark writes, protects published report snapshots and provides a weighted result calculation function.
+5. `202612110007_permission_and_activity_scope.sql` — prevents delegation of platform-only permissions and restricts learner activity access to enrolled subjects.
+6. `202612110008_trusted_provisioning_guards.sql` — protects platform-owner memberships and permits trusted server-side provisioning.
 
-Review the migrations as a complete sequence before applying them. The schema is a foundation, not a complete deployment package. Authentication provisioning, storage policies, secure server-side workflows, notification delivery, billing, backup/restore, monitoring and integration tests remain to be implemented.
+Review the migrations as a complete sequence before applying them. The schema is a foundation, not a complete deployment package. The CI workflow checks the HTML/inline JavaScript and academic calculation tests. Authentication provisioning, storage policies, secure server-side workflows, notification delivery, billing, backup/restore, monitoring and integration tests remain to be implemented.
 
 ## Core academic rules
 

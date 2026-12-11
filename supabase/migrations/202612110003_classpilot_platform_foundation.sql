@@ -184,7 +184,7 @@ create table public.activity_questions (
  id uuid primary key default gen_random_uuid(), school_id uuid not null references public.schools(id) on delete cascade,
  activity_id uuid not null, position int not null, prompt text not null, kind public.question_kind not null,
  points numeric(8,2) not null default 0 check(points>=0), options jsonb not null default '[]'::jsonb,
- answer_key jsonb, rubric jsonb not null default '{}'::jsonb,
+ rubric jsonb not null default '{}'::jsonb,
  foreign key(activity_id,school_id) references public.learning_activities(id,school_id) on delete cascade,
  unique(id,school_id), unique(activity_id,position)
 );

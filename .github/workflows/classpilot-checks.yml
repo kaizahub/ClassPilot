@@ -19,3 +19,5 @@ jobs:
         run: python tests/check-inline-script.py
       - name: Test academic result calculation rules
         run: node tests/grade-calculation.test.js
+      - name: Check database schema contracts
+        run: python tests/check-schema-contracts.py

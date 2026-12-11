@@ -1,51 +1,66 @@
-# ClassPilot — School Management & Academic Intelligence System
+# ClassPilot — School Operating System
 
-A responsive, offline-first **front-end demonstration** of a multi-school academic management platform. The demo is plain HTML, CSS and JavaScript (ES modules), with a Supabase/PostgreSQL multi-tenant starter migration.
+ClassPilot is being developed as a configurable, multi-tenant school management and academic intelligence platform. The current branch contains an interactive browser preview and the first Supabase/PostgreSQL schema foundation.
 
-## Run the demo
+## Open the preview
 
-1. Extract the ZIP.
-2. Open the `SchoolOS` folder in VS Code.
-3. Start a local static server (recommended): VS Code Live Server, or run `python -m http.server 8000` from this folder.
-4. Visit `http://localhost:8000`.
+Open `index.html` in a browser. The current preview is a single-file HTML/CSS/JavaScript application and requires no build step. It stores demonstration records in the browser's local storage.
 
-Because this uses JavaScript modules, opening `index.html` directly with `file://` may be blocked by browser module security. Use a local server. No npm installation or internet connection is needed after the files are present; Google Fonts are optional and fall back to system fonts.
+**Important:** this is not yet a production school information system. The preview has no real authentication, server-side authorisation, secure tenant isolation, live database, SMS, payments, file storage or production report publishing. Do not enter real learner data or treat the local preview as a live school system.
 
-## Demo capabilities
+## Current preview modules
 
-- Responsive school workspace and teacher-oriented academic navigation.
-- Dashboard, classes, learner registry, staff assignments, assessments, mark entry, grading scheme, report-card preview and analytics.
-- Score entry validates numeric values against each assessment maximum; zero is a valid score and blank is not silently treated as zero.
-- Subject-teacher assignment model in the demo; learners are filtered by their individually selected subject enrolments.
-- Optional subjects and per-learner elective selection, useful for A-Level combinations such as PCM/ICT and PCB/Geography.
-- Weighted assessment structure and CSV export.
-- Report-card preview consolidates subjects selected by each learner. It is explicitly marked as a demo and not an official result.
-- Local browser persistence for demonstration only.
-- Workspace switcher illustrates the tenant concept. It is **not** a security boundary and the demo data is not a production tenant-isolation implementation.
+- School overview and activity summaries
+- Learner registry, classes/streams and staff records
+- Assessment setup and local mark entry
+- Gradebook, CSV exports and printable report summary
+- Competency-oriented learning activity studio with multiple activity formats
+- Attendance register preview
+- Administration and delegated-permission design
+- School identity and academic configuration preview
 
-## Important production boundary
+The preview supports adding, editing and deleting illustrative records in the current browser. It is intentionally labelled as a preview: the role and permission descriptions are not security controls.
 
-This ZIP is a substantial UI prototype and database starting point, not a finished production school ERP. The browser-only demo has no real login, server, SMS, payments, authoritative audit service or secure multi-tenant backend. Do not enter real learner data or publish it as a live school system. The migration is a starting point and requires review/testing, additional constraints and server-side workflows before production.
+## Database foundation
 
-## Architecture
+Supabase/PostgreSQL migrations are in `supabase/migrations/`:
 
-- `index.html` — application shell.
-- `assets/css/app.css` — responsive design system.
-- `assets/js/data.js` — illustrative demo data.
-- `assets/js/app.js` — demo navigation, gradebook, subject options, report preview and local persistence.
-- `supabase/migrations/202612110001_initial_schoolos.sql` — PostgreSQL schema, tenant-scoped RLS and assignment-scoped mark-entry policies.
-- `docs/PRODUCT_SPEC.md` — product scope and academic rules.
-- `docs/SECURITY_AND_DEPLOYMENT.md` — production architecture and hardening checklist.
-- `docs/QUICK_START.md` — school setup and user workflows.
+1. `202612110003_classpilot_platform_foundation.sql` — multi-tenant schools, profiles, memberships, permissions, configurable education levels, grade levels, classes, subjects, optional learner subject enrolment, teacher assignments, assessments, marks, activities, questions, submissions, report snapshots and audit events.
+2. `202612110004_security_hardening.sql` — protects platform-role and school-admin assignment boundaries; separates correct answers from learner-visible question data.
+3. `202612110005_tenant_read_controls.sql` — replaces broad tenant reads on sensitive academic data with scoped policies and adds attendance records.
+4. `202612110006_results_integrity.sql` — validates subject enrolment on mark writes, protects published report snapshots and provides a weighted result calculation function.
+5. `202612110007_permission_and_activity_scope.sql` — prevents delegation of platform-only permissions and restricts learner activity access to enrolled subjects.
+6. `202612110008_trusted_provisioning_guards.sql` — protects platform-owner memberships and permits trusted server-side provisioning.
+7. `202612110009_result_and_submission_protection.sql` — restricts unpublished results and protects marking metadata.
+8. `202612110010_marking_insert_guards.sql` — prevents learner self-marking and unauthorised moderation metadata on inserts.
+9. `202612110011_teacher_activity_scope.sql` — restricts learner submission marking and private answer access to authorised staff and assigned teachers.
+10. `202612110012_teacher_roster_visibility.sql` — allows teachers read-only access to learners in their assigned classes.
+11. `202612110013_teacher_roster_rls_helper.sql` — avoids recursive RLS evaluation in assigned-roster access.
 
-## Academic result calculation
+Review the migrations as a complete sequence before applying them. The schema is a foundation, not a complete deployment package. The CI workflow checks HTML/inline JavaScript, academic calculation rules, schema contracts, applies every migration to PostgreSQL 16, and runs tenant-isolation/privacy smoke tests. Authentication provisioning, storage policies, secure server-side workflows, notification delivery, billing, backup/restore, monitoring and integration tests remain to be implemented.
 
-Each assessment belongs to one class-subject and term. Its score is entered against its own maximum and its configured contribution weight. For an enrolled learner-subject, the normalised contribution is:
+## Core academic rules
 
-`(score / maximum_score) × contribution_weight`
+- A teacher's mark-entry scope is limited to assigned class-subjects.
+- A learner's report includes only subjects in the learner's active subject enrolments.
+- Optional subjects are modelled separately from compulsory subjects.
+- An assessment stores its own maximum score, contribution weight, class-subject and term.
+- A result is returned only when the closed/approved components total 100% and every component has a mark.
+- Correct answers must not be exposed in learner-readable question records.
+- Published report snapshots are intended to be immutable.
 
-The final subject percentage is the sum of earned weighted contributions, divided by the sum of the weights for the required components. A subject result is not final if required components are missing or if the grading plan weights do not total 100%. A production implementation must define how excused absences, exemptions, resits, moderation and late submissions are handled. Report cards must be generated only from approved marks and stored as immutable snapshots when published.
+## Development
 
-## Benchmarking notes
+Use a local static server if you prefer:
 
-The product direction is informed by public product information for PowerSchool PowerTeacher Pro and Teacher Access Center, Alma's academic records/course request and competency features, openSIS gradebook/report-card modules, and the supplied Zeraki Analytics page shell. This is capability benchmarking, not a claim of feature parity or an endorsement of any vendor.
+```bash
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000`.
+
+For database work, use a disposable Supabase project first. Never commit `.env`, service-role keys, database passwords or real learner information.
+
+## Product direction
+
+See [Product specification](docs/PRODUCT_SPEC.md), [Security and deployment](docs/SECURITY_AND_DEPLOYMENT.md), and [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md).

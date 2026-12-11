@@ -1,0 +1,52 @@
+name: ClassPilot checks
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: classpilot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d classpilot_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate HTML and inline JavaScript
+        run: python tests/check-inline-script.py
+      - name: Test academic result calculation rules
+        run: node tests/grade-calculation.test.js
+      - name: Check database schema contracts
+        run: python tests/check-schema-contracts.py
+      - name: Prepare Supabase Auth compatibility shim
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d classpilot_test -v ON_ERROR_STOP=1 -f tests/bootstrap-auth.sql
+      - name: Apply every PostgreSQL migration
+        env:
+          PGPASSWORD: postgres
+        run: |
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql -h localhost -U postgres -d classpilot_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Test tenant isolation and learner privacy
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d classpilot_test -v ON_ERROR_STOP=1 -f tests/rls-smoke.sql

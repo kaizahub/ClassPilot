@@ -39,7 +39,7 @@ create table public.school_memberships (
  role public.membership_role not null,
  state public.record_state not null default 'ACTIVE',
  joined_at timestamptz not null default now(),
- unique(school_id,user_id)
+ unique(school_id,user_id), unique(id,school_id)
 );
 create table public.permission_catalog (
  code text primary key,
@@ -70,11 +70,13 @@ insert into public.permission_catalog(code,description,platform_only) values
 on conflict do nothing;
 create table public.membership_permissions (
  id uuid primary key default gen_random_uuid(),
- membership_id uuid not null references public.school_memberships(id) on delete cascade,
+ school_id uuid not null references public.schools(id) on delete cascade,
+ membership_id uuid not null,
  permission_code text not null references public.permission_catalog(code),
  granted_by uuid not null references auth.users(id),
  expires_at timestamptz,
  created_at timestamptz not null default now(),
+ foreign key(membership_id,school_id) references public.school_memberships(id,school_id) on delete cascade,
  unique(membership_id,permission_code)
 );
 create table public.academic_years (

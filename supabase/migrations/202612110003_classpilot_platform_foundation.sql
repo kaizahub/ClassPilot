@@ -194,7 +194,8 @@ create table public.activity_submissions (
  submitted_at timestamptz, total_score numeric(8,2), marker_id uuid references auth.users(id), marked_at timestamptz,
  feedback text, created_at timestamptz not null default now(),
  foreign key(activity_id,school_id) references public.learning_activities(id,school_id),
- foreign key(learner_id,school_id) references public.learners(id,school_id), unique(activity_id,learner_id)
+ foreign key(learner_id,school_id) references public.learners(id,school_id),
+ unique(id,school_id), unique(activity_id,learner_id)
 );
 create table public.submission_answers (
  id uuid primary key default gen_random_uuid(), school_id uuid not null references public.schools(id) on delete cascade,

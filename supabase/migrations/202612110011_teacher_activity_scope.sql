@@ -2,7 +2,7 @@
 begin;
 create or replace function public.can_mark_activity(target_school uuid, target_activity uuid) returns boolean
 language sql stable security definer set search_path=public as $$
- select public.has_permission(target_school,'submissions.mark') and exists(
+ select public.is_platform_admin() or (public.has_permission(target_school,'submissions.mark') and exists(
   select 1 from public.school_memberships m
   join public.learning_activities a on a.id=target_activity and a.school_id=target_school
   where m.school_id=target_school and m.user_id=auth.uid() and m.state='ACTIVE'
@@ -10,8 +10,8 @@ language sql stable security definer set search_path=public as $$
     m.role in ('SCHOOL_ADMIN','EXAM_OFFICER','CUSTOM')
     or (m.role='TEACHER' and public.is_assigned_teacher(target_school,a.class_subject_id))
    )
- );
-$$;
+  ));
+$;
 drop policy if exists submissions_staff_read on public.activity_submissions;
 create policy submissions_staff_read on public.activity_submissions for select using(
  public.can_mark_activity(school_id,activity_id)

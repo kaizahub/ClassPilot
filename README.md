@@ -37,7 +37,7 @@ Supabase/PostgreSQL migrations are in `supabase/migrations/`:
 10. `202612110012_teacher_roster_visibility.sql` — allows teachers read-only access to learners in their assigned classes.
 11. `202612110013_teacher_roster_rls_helper.sql` — avoids recursive RLS evaluation in assigned-roster access.
 
-Review the migrations as a complete sequence before applying them. The schema is a foundation, not a complete deployment package. The CI workflow checks the HTML/inline JavaScript and academic calculation tests. Authentication provisioning, storage policies, secure server-side workflows, notification delivery, billing, backup/restore, monitoring and integration tests remain to be implemented.
+Review the migrations as a complete sequence before applying them. The schema is a foundation, not a complete deployment package. The CI workflow checks HTML/inline JavaScript, academic calculation rules, schema contracts, applies every migration to PostgreSQL 16, and runs tenant-isolation/privacy smoke tests. Authentication provisioning, storage policies, secure server-side workflows, notification delivery, billing, backup/restore, monitoring and integration tests remain to be implemented.
 
 ## Core academic rules
 

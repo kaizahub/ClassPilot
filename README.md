@@ -33,6 +33,7 @@ Supabase/PostgreSQL migrations are in `supabase/migrations/`:
 6. `202612110008_trusted_provisioning_guards.sql` — protects platform-owner memberships and permits trusted server-side provisioning.
 7. `202612110009_result_and_submission_protection.sql` — restricts unpublished results and protects marking metadata.
 8. `202612110010_marking_insert_guards.sql` — prevents learner self-marking and unauthorised moderation metadata on inserts.
+9. `202612110011_teacher_activity_scope.sql` — restricts learner submission marking and private answer access to authorised staff and assigned teachers.
 
 Review the migrations as a complete sequence before applying them. The schema is a foundation, not a complete deployment package. The CI workflow checks the HTML/inline JavaScript and academic calculation tests. Authentication provisioning, storage policies, secure server-side workflows, notification delivery, billing, backup/restore, monitoring and integration tests remain to be implemented.
 

@@ -1,4 +1,5 @@
 -- RLS smoke tests against the local PostgreSQL/Supabase-auth shim.
+select set_config('request.jwt.claim.role','service_role',false);
 insert into auth.users(id) values
  ('10000000-0000-0000-0000-000000000001'),
  ('10000000-0000-0000-0000-000000000002'),

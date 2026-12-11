@@ -1,0 +1,21 @@
+name: ClassPilot checks
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate HTML and inline JavaScript
+        run: python tests/check-inline-script.py
+      - name: Test academic result calculation rules
+        run: node tests/grade-calculation.test.js

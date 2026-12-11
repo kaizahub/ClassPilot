@@ -11,7 +11,7 @@ language sql stable security definer set search_path=public as $$
     or (m.role='TEACHER' and public.is_assigned_teacher(target_school,a.class_subject_id))
    )
   ));
-$;
+$$;
 drop policy if exists submissions_staff_read on public.activity_submissions;
 create policy submissions_staff_read on public.activity_submissions for select using(
  public.can_mark_activity(school_id,activity_id)
